@@ -1,0 +1,223 @@
+details {
+  margin-bottom: 0.6rem;
+}
+
+details summary {
+  cursor: pointer;
+}
+
+ul {
+  margin: 0.25rem 0 0.25rem 1.25rem;
+  padding-left: 0;
+  list-style-type: disc;
+}
+
+ul ul {
+  list-style-type: circle;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  max-width: 840px;
+  margin: 0 auto;
+  padding: 1.25rem;
+}
+
+h1 {
+  font-size: 1.75rem;
+  margin-bottom: 1rem;
+}
+
+label {
+  display: block;
+  margin-top: 0.75rem;
+}
+
+input,
+select {
+  padding: 0.25rem 0.4rem;
+  font-size: 1rem;
+}
+
+#output {
+  margin-top: 1.5rem;
+  border: 1px solid #ccc;
+  padding: 1rem;
+  min-height: 6rem;
+}
+
+.agenda {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.9rem;
+}
+
+.agenda th,
+.agenda td {
+  border: 1px solid #ccc;
+  padding: 0.25rem 0.4rem;
+}
+
+.agenda .day-alt-0 {
+  background: #fff;
+}
+
+.agenda .day-alt-1 {
+  background: #e0e0e0;
+}
+
+.agenda th {
+  background: #d0d0d0;
+}
+
+pre.todo {
+  font-family: 'Courier New', monospace;
+  margin: 0;
+}
+
+#downloadLink {
+  display: inline-block;
+  margin-top: 1rem;
+  text-decoration: underline;
+  color: #0062cc;
+  cursor: pointer;
+}
+
+.hidden {
+  display: none;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.tabs button {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid #888;
+  background: #f4f4f4;
+  cursor: pointer;
+}
+
+.tabs button.active {
+  background: #0062cc;
+  color: #fff;
+  border-color: #0062cc;
+}
+
+.caretaker button {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid #888;
+  background: #f4f4f4;
+  cursor: pointer;
+}
+
+.caretaker button.active {
+  background: #198754;
+  color: #fff;
+  border-color: #198754;
+}
+
+.agenda tr.first-of-day td {
+  border-top: 2px solid #666;
+}
+
+.timeline {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.8rem;
+  table-layout: fixed;
+}
+
+.timeline th,
+.timeline td {
+  border: 0.1px solid #ccc;
+  padding: 0.15rem 0.1rem;
+  text-align: center;
+}
+
+.timeline thead th {
+  background: #f0f0f0;
+}
+
+.timeline th:first-child {
+  width: 11rem;
+}
+
+.timeline-scale {
+  display: flex;
+  position: relative;
+  justify-content: space-between;
+  padding: 0 0.15rem;
+}
+
+.timeline-bar {
+  display: flex;
+  position: relative;
+  height: 1.5rem;
+  overflow: hidden;
+  border-radius: 0.2rem;
+}
+
+.timeline-segment {
+  min-width: 1px;
+}
+
+.tihu-father {
+  background: #1f77b4;
+  color: #fff;
+}
+
+.tihu-mother {
+  background: #ff7f0e;
+  color: #fff;
+}
+
+.tihu-daycare {
+  background: #2ca02c;
+  color: #fff;
+}
+
+.timeline .now-marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #d62728;
+  z-index: 1;
+}
+
+.timeline-hover-guide {
+  display: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--hover-x);
+  width: 1px;
+  background: #111;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.timeline-hover-time {
+  display: none;
+  position: absolute;
+  left: var(--hover-x);
+  top: 50%;
+  transform: translateX(-50%);
+  padding: 0.05rem 0.25rem;
+  border-radius: 0.2rem;
+  background: #111;
+  color: #fff;
+  font-size: 0.7rem;
+  white-space: nowrap;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.timeline.hovering .timeline-hover-guide,
+.timeline.hovering .timeline-hover-time {
+  display: block;
+}
+

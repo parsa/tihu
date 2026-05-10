@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Tihu Exchange Schedule Generator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+  </head>
+  <body>
+    {% include "templates/header.njk" %}
+    {% include "templates/form.njk" %}
+    {% include "templates/tabs.njk" %}
+    <div id="output"></div>
+    {% include "templates/download-link.njk" %}
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>
+

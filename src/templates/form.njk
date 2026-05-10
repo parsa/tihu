@@ -1,0 +1,20 @@
+<form id="form" autocomplete="off">
+  <label>
+    Start date:
+    <input type="date" id="start" required />
+  </label>
+
+  <label>
+    Days horizon:
+    <input type="number" id="days" value="30" min="1" max="365" />
+  </label>
+
+  <label>
+    Care on work-days:
+    <span id="careGroup" class="caretaker">
+      <button type="button" data-care="daycare" class="active">Daycare</button>
+      <button type="button" data-care="parent">Parent</button>
+    </span>
+  </label>
+</form>
+

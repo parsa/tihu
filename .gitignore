@@ -1,0 +1,17 @@
+# Node / Vite artifacts
+node_modules/
+.vite/
+dist/
+
+# Build artifacts & caches
+*.log
+coverage/
+
+# OS/editor cruft
+.DS_Store
+Thumbs.db
+
+# Environment / secrets (none committed by default)
+.env
+.env.*
+

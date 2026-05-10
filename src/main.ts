@@ -1,0 +1,130 @@
+import './styles/fullcalendar.css';
+import './styles/index.css';
+
+import { renderAgenda } from './views/agenda';
+import { buildIcs, renderIcsCalendar } from './views/ics';
+import { bindTimelineHover, renderTimeline } from './views/timeline';
+import { renderTodoManager } from './views/todoManager';
+import { renderTodoTree } from './views/todoTree';
+import type { CareMode } from './lib/types';
+
+type Format = 'timeline' | 'agenda' | 'todo-mgr' | 'todo-tree' | 'ics';
+
+const parseISODate = (value: string) => {
+  const [yy, mm, dd] = value.split('-').map(Number);
+  return new Date(yy, mm - 1, dd);
+};
+
+const formatLocalDateInput = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(
+    2,
+    '0'
+  )}`;
+
+const isButton = (el: EventTarget | null): el is HTMLButtonElement =>
+  !!el && el instanceof HTMLButtonElement;
+
+export function setupApp(doc: Document = document) {
+  const tabsEl = doc.getElementById('tabs');
+  const careGroup = doc.getElementById('careGroup');
+  const outputEl = doc.getElementById('output');
+  const linkEl = doc.getElementById('downloadLink') as HTMLAnchorElement | null;
+  const form = doc.getElementById('form') as HTMLFormElement | null;
+  const startInput = doc.getElementById('start') as HTMLInputElement | null;
+  const daysInput = doc.getElementById('days') as HTMLInputElement | null;
+
+  if (!tabsEl || !careGroup || !outputEl || !linkEl || !form || !startInput || !daysInput) {
+    throw new Error('Missing core DOM nodes');
+  }
+
+  let currentFmt: Format = 'timeline';
+  let currentCareMode: CareMode = 'daycare';
+  let prevUrl: string | null = null;
+
+  const resetDownloadLink = () => {
+    if (prevUrl) {
+      if (typeof URL.revokeObjectURL === 'function') {
+        URL.revokeObjectURL(prevUrl);
+      }
+      prevUrl = null;
+    }
+    linkEl.classList.add('hidden');
+    linkEl.removeAttribute('href');
+  };
+
+  const enableDownloadLink = (icsText: string) => {
+    resetDownloadLink();
+    const blob = new Blob([icsText], { type: 'text/calendar' });
+    prevUrl = typeof URL.createObjectURL === 'function' ? URL.createObjectURL(blob) : null;
+    if (!prevUrl) return;
+    linkEl.href = prevUrl;
+    linkEl.download = 'tihu.ics';
+    linkEl.textContent = 'Download tihu.ics';
+    linkEl.classList.remove('hidden');
+  };
+
+  const renderPre = (text: string) => {
+    outputEl.innerHTML = `<pre class="todo">${text}</pre>`;
+  };
+
+  const generate = () => {
+    const startStr = startInput.value;
+    if (!startStr) {
+      outputEl.textContent = 'Pick a start date.';
+      resetDownloadLink();
+      return;
+    }
+    const startDate = parseISODate(startStr);
+    const span = Number.parseInt(daysInput.value, 10) || 14;
+
+    if (currentFmt === 'agenda') {
+      outputEl.innerHTML = renderAgenda(startDate, span, currentCareMode);
+      resetDownloadLink();
+    } else if (currentFmt === 'todo-mgr') {
+      renderPre(renderTodoManager(startDate, span, currentCareMode));
+      resetDownloadLink();
+    } else if (currentFmt === 'todo-tree') {
+      outputEl.innerHTML = renderTodoTree(startDate, span, currentCareMode);
+      resetDownloadLink();
+    } else if (currentFmt === 'timeline') {
+      outputEl.innerHTML = renderTimeline(startDate, span, currentCareMode);
+      bindTimelineHover(outputEl);
+      resetDownloadLink();
+    } else {
+      const icsText = buildIcs(startDate, span, currentCareMode);
+      renderIcsCalendar(outputEl, icsText);
+      enableDownloadLink(icsText);
+    }
+  };
+
+  tabsEl.addEventListener('click', (event) => {
+    if (!isButton(event.target)) return;
+    currentFmt = event.target.dataset.fmt as Format;
+    Array.from(tabsEl.children).forEach((child) =>
+      child.classList.toggle('active', child === event.target)
+    );
+    generate();
+  });
+
+  careGroup.addEventListener('click', (event) => {
+    if (!isButton(event.target)) return;
+    currentCareMode = event.target.dataset.care as CareMode;
+    Array.from(careGroup.children).forEach((child) =>
+      child.classList.toggle('active', child === event.target)
+    );
+    generate();
+  });
+
+  form.addEventListener('input', generate);
+  form.addEventListener('change', generate);
+
+  startInput.value = formatLocalDateInput(new Date());
+  generate();
+
+  return { generate };
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  setupApp();
+});
+
