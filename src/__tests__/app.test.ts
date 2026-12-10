@@ -75,14 +75,16 @@ describe('setupApp', () => {
   });
 
   it.each([
-    ['#10', '2026-10-01', '31'],
-    ['#october', '2026-10-01', '31'],
-    ['#2028/02/', '2028-02-01', '29'],
-    ['#2027/apr/', '2027-04-01', '30'],
-    ['#invalid', '2026-05-10', '5']
-  ])('prefills form on load for hash %s', (hash, expectedStart, expectedDays) => {
+    [new Date(2026, 4, 10), '#10', '2026-10-01', '31'],
+    [new Date(2026, 11, 9), '#dec', '2026-12-01', '31'],
+    [new Date(2026, 11, 9), '#jan', '2027-01-01', '31'],
+    [new Date(2027, 0, 9), '#dec', '2026-12-01', '31'],
+    [new Date(2026, 4, 10), '#2028/02/', '2028-02-01', '29'],
+    [new Date(2026, 4, 10), '#2027/apr/', '2027-04-01', '30'],
+    [new Date(2026, 4, 10), '#invalid', '2026-05-10', '5']
+  ])('prefills form on load for %s with hash %s', (now, hash, expectedStart, expectedDays) => {
     vi.useFakeTimers();
-    vi.setSystemTime(new Date(2026, 4, 10));
+    vi.setSystemTime(now);
     window.location.hash = hash;
     renderDom();
     setupApp(document);

@@ -41,9 +41,16 @@ const parseMonthHash = (hash: string, now: Date) => {
   if (!cleaned) return null;
   const parts = cleaned.split('/');
   if (parts.length > 2) return null;
-  const year = parts.length === 2 ? (/^\d{4}$/.test(parts[0]) ? Number(parts[0]) : null) : now.getFullYear();
   const month = parseMonth(parts[parts.length - 1]);
-  if (!year || year < 1000 || !month) return null;
+  if (!month) return null;
+  const diff = month - (now.getMonth() + 1);
+  const year =
+    parts.length === 2
+      ? /^\d{4}$/.test(parts[0])
+        ? Number(parts[0])
+        : null
+      : now.getFullYear() + (diff < -6 ? 1 : diff > 6 ? -1 : 0);
+  if (!year || year < 1000) return null;
   return { start: new Date(year, month - 1, 1), days: new Date(year, month, 0).getDate() };
 };
 
