@@ -21,6 +21,32 @@ const formatLocalDateInput = (d: Date) =>
     '0'
   )}`;
 
+const MONTHS = [
+  'january', 'february', 'march', 'april', 'may', 'june',
+  'july', 'august', 'september', 'october', 'november', 'december'
+];
+
+const parseMonth = (raw: string) => {
+  const s = raw.toLowerCase();
+  if (/^\d{1,2}$/.test(s)) {
+    const n = Number(s);
+    return n >= 1 && n <= 12 ? n : null;
+  }
+  const idx = MONTHS.findIndex((m) => m === s || m.slice(0, 3) === s || (s === 'sept' && m === 'september'));
+  return idx >= 0 ? idx + 1 : null;
+};
+
+const parseMonthHash = (hash: string, now: Date) => {
+  const cleaned = hash.replace(/^#/, '').trim().replace(/^\/+|\/+$/g, '');
+  if (!cleaned) return null;
+  const parts = cleaned.split('/');
+  if (parts.length > 2) return null;
+  const year = parts.length === 2 ? (/^\d{4}$/.test(parts[0]) ? Number(parts[0]) : null) : now.getFullYear();
+  const month = parseMonth(parts[parts.length - 1]);
+  if (!year || year < 1000 || !month) return null;
+  return { start: new Date(year, month - 1, 1), days: new Date(year, month, 0).getDate() };
+};
+
 const isButton = (el: EventTarget | null): el is HTMLButtonElement =>
   !!el && el instanceof HTMLButtonElement;
 
@@ -118,7 +144,14 @@ export function setupApp(doc: Document = document) {
   form.addEventListener('input', generate);
   form.addEventListener('change', generate);
 
-  startInput.value = formatLocalDateInput(new Date());
+  const now = new Date();
+  const route = parseMonthHash(doc.defaultView?.location.hash ?? '', now);
+  if (route) {
+    startInput.value = formatLocalDateInput(route.start);
+    daysInput.value = String(route.days);
+  } else {
+    startInput.value = formatLocalDateInput(now);
+  }
   generate();
 
   return { generate };

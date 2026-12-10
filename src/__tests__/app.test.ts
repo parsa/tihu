@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { setupApp } from '../main';
 
@@ -29,6 +29,11 @@ const renderDom = () => {
 };
 
 describe('setupApp', () => {
+  afterEach(() => {
+    window.location.hash = '';
+    vi.useRealTimers();
+  });
+
   it('renders only parent/daycare work-day care choices in the template', async () => {
     const template = await import('../templates/form.njk?raw');
 
@@ -67,6 +72,23 @@ describe('setupApp', () => {
 
     timeline.dispatchEvent(new PointerEvent('pointerleave', { bubbles: true }));
     expect(timeline.classList.contains('hovering')).toBe(false);
+  });
+
+  it.each([
+    ['#10', '2026-10-01', '31'],
+    ['#october', '2026-10-01', '31'],
+    ['#2028/02/', '2028-02-01', '29'],
+    ['#2027/apr/', '2027-04-01', '30'],
+    ['#invalid', '2026-05-10', '5']
+  ])('prefills form on load for hash %s', (hash, expectedStart, expectedDays) => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 4, 10));
+    window.location.hash = hash;
+    renderDom();
+    setupApp(document);
+
+    expect((document.getElementById('start') as HTMLInputElement).value).toBe(expectedStart);
+    expect((document.getElementById('days') as HTMLInputElement).value).toBe(expectedDays);
   });
 });
 
